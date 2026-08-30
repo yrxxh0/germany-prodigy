@@ -520,4 +520,25 @@
   }
 
   function showTab(tabId, btnId) {
-    const views = docume
+    const views = document.querySelectorAll('.tab-view');
+    for (let i = 0; i < views.length; i++) {
+      views[i].classList.remove('active');
+    }
+    const btns = document.querySelectorAll('.tab-btn');
+    for (let i = 0; i < btns.length; i++) {
+      btns[i].classList.remove('active');
+    }
+    document.getElementById(tabId).classList.add('active');
+    document.getElementById(btnId).classList.add('active');
+  }
+
+  function saveState() {
+    localStorage.setItem('prodigy_state_v5', JSON.stringify(state));
+  }
+
+  checkDateStreakStatus();
+  updateUI();
+  renderTasks();
+</script>
+</body>
+</html>
