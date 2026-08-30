@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GERMANY PRODIGY // 6-YEAR PIPELINE</title>
+<style>
+  :root {
+    --bg: #090d16;
+    --card: #111827;
+    --accent: #00f0ff;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --subtext: #94a3b8;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .container {
+    max-width: 680px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid #1f293d;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tier-badge {
+    background: linear-gradient(135deg, #0284c7, #00f0ff);
+    color: #000;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+    text-align: center;
+  }
+  .stat-box {
+    background: #0b1120;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #1e293b;
+  }
+  .stat-val {
+    font-size: 1.4rem;
+    font-weight: 800;
+    display: block;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--subtext);
+    text-transform: uppercase;
+  }
+  .progress-track {
+    background: #1e293b;
+    border-radius: 10px;
+    height: 12px;
+    margin-top: 14px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #00f0ff, #10b981);
+    height: 100%;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px;
+    background: #0b1120;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  .task-item input {
+    margin-top: 4px;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+  }
+  .task-text h4 {
+    margin: 0 0 4px 0;
+    font-size: 0.95rem;
+  }
+  .task-text p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--subtext);
+    line-height: 1.3;
+  }
+  .btn {
+    background: var(--accent);
+    color: #000;
+    font-weight: 800;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 1rem;
+    transition: 0.2s;
+  }
+  .btn:disabled {
+    background: #334155;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card header">
+    <div>
+      <h2 style="margin:0; font-size:1.4rem;">GERMAN PRODIGY PIPELINE</h2>
+      <p style="margin:2px 0 0 0; color:var(--subtext); font-size:0.85rem;" id="currentDateDisplay"></p>
+    </div>
+    <div class="tier-badge" id="tierDisplay">Tier 11</div>
+  </div>
+
+  <div class="card">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="stat-val" style="color:var(--accent);" id="streakVal">0</span>
+        <span class="stat-label">🔥 Streak Days</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-val" style="color:var(--gold);" id="starsVal">0</span>
+        <span class="stat-label">⭐ Total Stars</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-val" style="color:var(--green);" id="freezeVal">1/1</span>
+        <span class="stat-label">🛡️ Freeze Shield</span>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="tierBar"></div>
+    </div>
+    <p style="font-size:0.8rem; color:var(--subtext); margin:8px 0 0 0; text-align:right;" id="tierSubtext"></p>
+  </div>
+
+  <div class="card">
+    <h3 style="margin: 0 0 12px 0; font-size:1.1rem;">Today's Position & Academic Protocol</h3>
+    <div id="taskList"></div>
+    <button class="btn" id="submitBtn" onclick="submitDailyProgress()">Lock In Today's Protocol</button>
+  </div>
+</div>
+
+<script>
+  const TIERS = [
+    { tier: 11, name: "2. Kreisklasse (Grassroots Starter)", starsRequired: 100 },
+    { tier: 10, name: "1. Kreisklasse (District Player)", starsRequired: 220 },
+    { tier: 9,  name: "Kreisliga (State Youth Competitor)", starsRequired: 370 },
+    { tier: 8,  name: "Bezirksliga (Regional Playmaker)", starsRequired: 570 },
+    { tier: 7,  name: "Landesliga (National Youth Prospect)", starsRequired: 820 },
+    { tier: 6,  name: "Verbandsliga (Elite U17 Prospect)", starsRequired: 1120 },
+    { tier: 5,  name: "Oberliga (ISL / Asian Top Tier Level)", starsRequired: 1470 },
+    { tier: 4,  name: "Regionalliga (European U19 Semi-Pro)", starsRequired: 1870 },
+    { tier: 3,  name: "3. Liga (Full Pro Distributor)", starsRequired: 2370 },
+    { tier: 2,  name: "2. Bundesliga (Top European Controller)", starsRequired: 3020 },
+    { tier: 1,  name: "1. Bundesliga (World Class Prodigy)", starsRequired: 4000 }
+  ];
+
+  const DAILY_DRILL_ROTATIONS = [
+    { name: "First-Touch & Rebound Wall", desc: "150 left & 150 right foot passes against a wall with continuous head checks before receiving." },
+    { name: "Half-Turn Midfield Transition", desc: "Cone turns on the half-turn, opening body shape, simulating receiving from center-back to winger." },
+    { name: "Progressive Passing & Disguise", desc: "100 driven passes into targets with eyes looking opposite direction to build elite vision." },
+    { name: "Explosive Burst & Midfield Engine", desc: "5x 10m acceleration sprints from a standing jockey stance + core/pull-up bar circuit." },
+    { name: "Tight-Space 1v1 Escape Dribbling", desc: "Figure-8 cone slaloms using inside/outside soles with maximum speed shifts." },
+    { name: "Long-Range Crossfield Switches", desc: "40 long diagonal lofted balls focusing on backspin and pinpoint trajectory." },
+    { name: "Tactical IQ & Match Analysis", desc: "Study 30m of Toni Kroos / Florian Wirtz positioning, analyzing space between defensive lines." }
+  ];
+
+  function getIndiaDate() {
+    const now = new Date();
+    const formatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
+    return formatter.format(now);
+  }
+
+  function getIndiaDayOfWeek() {
+    const now = new Date();
+    const indiaTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+    return indiaTime.getDay();
+  }
+
+  const todayStr = getIndiaDate();
+
+  let state = JSON.parse(localStorage.getItem('prodigy_state')) || {
+    stars: 0,
+    streak: 0,
+    freezes: 1,
+    lastCompletedDate: null,
+    consecutiveDaysWithoutMiss: 0
+  };
+
+  const displayFormatter = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+  document.getElementById('currentDateDisplay').innerText = displayFormatter.format(new Date()) + " (IST)";
+
+  function checkDateStreakStatus() {
+    if (!state.lastCompletedDate) return;
+    const last = new Date(state.lastCompletedDate);
+    const curr = new Date(todayStr);
+    const diffDays = Math.round((curr - last) / (1000 * 60 * 60 * 24));
+
+    if (diffDays > 1) {
+      const missedDays = diffDays - 1;
+      if (state.freezes >= missedDays) {
+        state.freezes -= missedDays;
+        alert("🛡️ Freeze shield used automatically to protect your streak!");
+      } else {
+        state.streak = 0;
+        state.freezes = 0;
+        state.consecutiveDaysWithoutMiss = 0;
+        alert("Streak reset due to missed days without a freeze token.");
+      }
+      saveState();
+    }
+  }
+
+  function renderTasks() {
+    const dayOfWeek = getIndiaDayOfWeek();
+    const footballDrill = DAILY_DRILL_ROTATIONS[dayOfWeek];
+    const isCompletedToday = state.lastCompletedDate === todayStr;
+
+    const tasks = [
+      { id: 't1', title: `⚽ Midfield Drill: ${footballDrill.name}`, desc: footballDrill.desc },
+      { id: 't2', title: "📚 Academic Standard (80%+ Target)", desc: "2x 45m Pomodoro deep work blocks (Active recall, problem sets, school revision)." },
+      { id: 't3', title: "🇩🇪 German Language & Tactical Vocab", desc: "Complete daily lessons + memorize 10 football phrases (e.g. Umschaltspiel, Schnittstellenpass)." },
+      { id: 't4', title: "💪 Athletic Conditioning & Recovery", desc: "Pull-up bar sets + hip mobility & stretching routine." }
+    ];
+
+    document.getElementById('taskList').innerHTML = tasks.map(t => `
+      <label class="task-item">
+        <input type="checkbox" class="task-box" ${isCompletedToday ? 'checked disabled' : ''}>
+        <div class="task-text">
+          <h4>${t.title}</h4>
+          <p>${t.desc}</p>
+        </div>
+      </label>
+    `).join('');
+
+    const btn = document.getElementById('submitBtn');
+    if (isCompletedToday) {
+      btn.innerText = "Protocol Locked for Today ✔";
+      btn.disabled = true;
+    } else {
+      btn.innerText = "Lock In Today's Protocol";
+      btn.disabled = false;
+    }
+  }
+
+  function updateUI() {
+    document.getElementById('streakVal').innerText = state.streak;
+    document.getElementById('starsVal').innerText = state.stars;
+    document.getElementById('freezeVal').innerText = `${state.freezes}/1`;
+
+    let currentTier = TIERS[0];
+    let nextTier = TIERS[1];
+
+    for (let i = 0; i < TIERS.length; i++) {
+      if (state.stars >= TIERS[i].starsRequired) {
+        currentTier = TIERS[i];
+        nextTier = TIERS[i+1] || null;
+      } else {
+        break;
+      }
+    }
+
+    document.getElementById('tierDisplay').innerText = `Tier ${currentTier.tier}: ${currentTier.name.split('(')[0]}`;
+
+    if (nextTier) {
+      const prevReq = currentTier.tier === 11 ? 0 : currentTier.starsRequired;
+      const progress = ((state.stars - prevReq) / (nextTier.starsRequired - prevReq)) * 100;
+      document.getElementById('tierBar').style.width = `${Math.min(Math.max(progress, 5), 100)}%`;
+      document.getElementById('tierSubtext').innerText = `${state.stars} / ${nextTier.starsRequired} ⭐ for Tier ${nextTier.tier}`;
+    } else {
+      document.getElementById('tierBar').style.width = '100%';
+      document.getElementById('tierSubtext').innerText = "Max Level Achieved: Bundesliga Prodigy";
+    }
+  }
+
+  function submitDailyProgress() {
+    if (state.lastCompletedDate === todayStr) {
+      alert("Today's protocol is already completed! Rest and recharge for tomorrow.");
+      return;
+    }
+
+    const boxes = document.querySelectorAll('.task-box');
+    const allDone = Array.from(boxes).every(b => b.checked);
+
+    if (!allDone) {
+      alert("Complete all tasks before locking in today's stars!");
+      return;
+    }
+
+    state.stars += 20;
+    state.streak += 1;
+    state.lastCompletedDate = todayStr;
+    state.consecutiveDaysWithoutMiss += 1;
+
+    if (state.consecutiveDaysWithoutMiss >= 10) {
+      state.freezes = 1;
+      state.consecutiveDaysWithoutMiss = 0;
+    }
+
+    saveState();
+    updateUI();
+    renderTasks();
+    alert("🔥 Protocol locked for today! +20 Stars logged.");
+  }
+
+  function saveState() {
+    localStorage.setItem('prodigy_state', JSON.stringify(state));
+  }
+
+  checkDateStreakStatus();
+  updateUI();
+  renderTasks();
+</script>
+</body>
+  </html>
+  
